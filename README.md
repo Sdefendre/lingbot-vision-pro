@@ -90,6 +90,17 @@ open LingBotSpatial.xcodeproj
 3. Run destination: **Apple Vision Pro** or **Apple Vision Pro (Simulator)**  
 4. Press **⌘R**  
 
+### Local geometry and export checks
+
+With Swift and Python with NumPy available, run these commands from the repository root:
+
+```sh
+bash scripts/test_geometry.sh
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
+
+The Swift harness checks PLY loading and pose parsing. The Python suite checks the exporter’s output and error handling.
+
 ### In-headset flow
 
 1. Allow world sensing if prompted  
