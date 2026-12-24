@@ -83,5 +83,5 @@ If you reference the research model:
 
 - **Author:** Steve Defendre ([@Sdefendre](https://github.com/Sdefendre))  
 - **Studio:** [Defendre Solutions](https://www.defendresolutions.com)  
-- **Case study:** https://www.defendresolutions.com/projects/lingbot-vision-pro  
+- **Results index:** https://www.defendresolutions.com/results
 - **License:** Apache-2.0 (this repository’s app code)
