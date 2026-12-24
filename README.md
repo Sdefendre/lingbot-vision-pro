@@ -19,7 +19,7 @@ LingBot-Map is a feed-forward **Geometric Context Transformer** for reconstructi
 [![visionOS](https://img.shields.io/badge/visionOS-2.0%2B-blue)](https://developer.apple.com/visionos/)
 [![Swift](https://img.shields.io/badge/Swift-5.0-orange)](https://www.swift.org)
 [![License](https://img.shields.io/badge/License-Apache%202.0-green)](LICENSE)
-[![Case study](https://img.shields.io/badge/Case%20study-Defendre%20Solutions-0b1220)](https://www.defendresolutions.com/projects/lingbot-vision-pro)
+[![Results](https://img.shields.io/badge/Results-Defendre%20Solutions-0b1220)](https://www.defendresolutions.com/results)
 
 ---
 
@@ -175,6 +175,11 @@ LingBotSpatial/
   Views/                    # Gallery, glass controls, settings
 scripts/
   export_ply_for_vision.py  # LingBot-Map NPZ/NPY → vision-friendly PLY
+  test_geometry.sh          # Local Swift geometry/PLY regression runner
+  README.md                 # Exporter usage and schema notes
+tests/
+  main.swift                # Swift PLY and camera pose regression checks
+  test_export.py            # Python exporter unit tests
 ```
 
 **Stream model** (mirrors LingBot-Map concepts):
@@ -202,7 +207,7 @@ ReconstructionSession  ──settings──► filteredPoints / poses
 | Repo | Role |
 |---|---|
 | [Robbyant/lingbot-map](https://github.com/Robbyant/lingbot-map) | Upstream model, training, viser demo, offline renderer |
-| [Sdefendre/lingbot-map](https://github.com/Sdefendre/lingbot-map) | Fork for experiments / collaboration |
+| [Sdefendre/lingbot-map](https://github.com/Sdefendre/lingbot-map) | Archived fork for experiments / collaboration |
 | **This repo** | visionOS spatial client + demo UX |
 
 **Paper:** *Geometric Context Transformer for Streaming 3D Reconstruction* — [arXiv:2604.14141](https://arxiv.org/abs/2604.14141)
@@ -219,7 +224,6 @@ Collaboration welcome via GitHub issues and PRs on this repository.
 
 ## Featured on
 
-Case study: [defendresolutions.com/projects/lingbot-vision-pro](https://www.defendresolutions.com/projects/lingbot-vision-pro)  
 Results index: [defendresolutions.com/results](https://www.defendresolutions.com/results)
 
 ---
