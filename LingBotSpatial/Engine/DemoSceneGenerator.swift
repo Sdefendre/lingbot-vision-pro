@@ -277,12 +277,16 @@ enum DemoSceneGenerator {
     private static func makePose(id: Int, from: SIMD3<Float>, lookingAt: SIMD3<Float>, keyframe: Bool) -> CameraPose {
         let forward = simd_normalize(lookingAt - from)
         let worldUp = SIMD3<Float>(0, 1, 0)
-        let right = simd_normalize(simd_cross(forward, worldUp))
+        let rawRight = simd_cross(forward, worldUp)
+        let right: SIMD3<Float>
+        if simd_length_squared(rawRight) < 1e-6 {
+            right = simd_normalize(simd_cross(forward, SIMD3<Float>(0, 0, 1)))
+        } else {
+            right = simd_normalize(rawRight)
+        }
         let up = simd_normalize(simd_cross(right, forward))
-        // Build rotation looking down -Z in RealityKit-ish convention
-        let rot = simd_quatf(from: SIMD3(0, 0, -1), to: forward)
-        // Stabilize with up hint when possible
-        let _ = up
+        // Right-handed camera basis: +X right, +Y up, -Z forward.
+        let rot = simd_quatf(simd_float3x3(columns: (right, up, -forward)))
         return CameraPose(id: id, frameIndex: id, position: from, rotation: rot, isKeyframe: keyframe)
     }
 

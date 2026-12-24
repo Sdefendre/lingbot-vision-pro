@@ -151,7 +151,6 @@ final class ReconstructionSession {
         guard currentFrameIndex + 1 < frames.count else { return }
         let next = frames[currentFrameIndex + 1]
         applyFrame(next, appendOnly: true)
-        currentFrameIndex += 1
         if currentFrameIndex >= frames.count - 1 {
             playback = .completed
             statusMessage = "Reconstruction complete · \(totalPointCount) points"
