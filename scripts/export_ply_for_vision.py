@@ -107,9 +107,7 @@ def write_ply(path: str, pts: np.ndarray, cols: Optional[np.ndarray], conf: Opti
         f.write("property float x\nproperty float y\nproperty float z\n")
         f.write("property uchar red\nproperty uchar green\nproperty uchar blue\n")
         f.write("property float confidence\nend_header\n")
-        # `savetxt` avoids allocating one Python string per point. Bound each
-        # temporary numeric matrix so a 200k-point export does not duplicate its
-        # full payload in memory while formatting.
+        # Bound the temporary matrix even when the input exceeds the default point cap.
         for start in range(0, n, PLY_WRITE_BATCH):
             end = min(start + PLY_WRITE_BATCH, n)
             rows = np.column_stack((pts[start:end], cols_u8[start:end], conf[start:end]))

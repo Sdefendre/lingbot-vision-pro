@@ -53,30 +53,21 @@ class ExportTests(unittest.TestCase):
                 "1.000000 2.000000 3.000000 1 0 1 0.8000",
             )
 
-    def test_uneven_byte_colors_preserve_every_channel(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            np.save(root / "points.npy", [[1, 2, 3, 17, 128, 254]])
-            output = root / "scene.ply"
-            result = self.run_export("--xyzrgb", root / "points.npy", "--output", output)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(
-                output.read_text().splitlines()[-1],
-                "1.000000 2.000000 3.000000 17 128 254 0.8000",
-            )
-
     def test_xyzrgb_byte_colors_are_not_clipped_to_white(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            np.save(root / "points.npy", [[1, 2, 3, 128, 64, 32]])
+            np.save(root / "points.npy", [[1, 2, 3, 128, 64, 32], [1, 2, 3, 17, 128, 254]])
             output = root / "scene.ply"
             result = self.run_export(
                 "--xyzrgb", root / "points.npy", "--output", output
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(
-                output.read_text().splitlines()[-1],
-                "1.000000 2.000000 3.000000 128 64 32 0.8000",
+                output.read_text().split("end_header\n")[1].splitlines(),
+                [
+                    "1.000000 2.000000 3.000000 128 64 32 0.8000",
+                    "1.000000 2.000000 3.000000 17 128 254 0.8000",
+                ],
             )
 
     def test_unreadable_frames_report_actionable_error_without_output(self):
@@ -99,10 +90,18 @@ class ExportTests(unittest.TestCase):
             output = root / "scene.ply"
             result = self.run_export("--xyzrgb", root / "points.npy", "--output", output)
             self.assertEqual(result.returncode, 0, result.stderr)
-            lines = output.read_text().splitlines()
-            self.assertEqual(lines[2], "element vertex 200000")
-            self.assertEqual(len(lines), 200011)
-            self.assertEqual(lines[-1], "0.000000 0.000000 0.000000 0 128 255 0.8000")
+            with output.open() as exported:
+                header = []
+                for line in exported:
+                    if line.strip() == "end_header":
+                        break
+                    header.append(line.strip())
+                self.assertIn("element vertex 200000", header)
+                count = 0
+                for count, line in enumerate(exported, 1):
+                    pass
+                self.assertEqual(count, 200000)
+                self.assertEqual(line.strip(), "0.000000 0.000000 0.000000 0 128 255 0.8000")
 
 
 if __name__ == "__main__":
