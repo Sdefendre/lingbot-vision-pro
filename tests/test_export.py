@@ -53,6 +53,18 @@ class ExportTests(unittest.TestCase):
                 "1.000000 2.000000 3.000000 1 0 1 0.8000",
             )
 
+    def test_uneven_byte_colors_preserve_every_channel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            np.save(root / "points.npy", [[1, 2, 3, 17, 128, 254]])
+            output = root / "scene.ply"
+            result = self.run_export("--xyzrgb", root / "points.npy", "--output", output)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(
+                output.read_text().splitlines()[-1],
+                "1.000000 2.000000 3.000000 17 128 254 0.8000",
+            )
+
     def test_xyzrgb_byte_colors_are_not_clipped_to_white(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -77,6 +89,20 @@ class ExportTests(unittest.TestCase):
             self.assertIn("No readable point arrays", result.stderr)
             self.assertNotIn("Traceback", result.stderr)
             self.assertFalse(output.exists())
+
+    def test_maximum_size_export_preserves_ply_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            points = np.zeros((200_001, 6), dtype=np.float32)
+            points[:, 3:] = [0, 128, 255]
+            np.save(root / "points.npy", points)
+            output = root / "scene.ply"
+            result = self.run_export("--xyzrgb", root / "points.npy", "--output", output)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            lines = output.read_text().splitlines()
+            self.assertEqual(lines[2], "element vertex 200000")
+            self.assertEqual(len(lines), 200011)
+            self.assertEqual(lines[-1], "0.000000 0.000000 0.000000 0 128 255 0.8000")
 
 
 if __name__ == "__main__":

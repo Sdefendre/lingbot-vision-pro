@@ -32,6 +32,9 @@ from typing import Optional, Tuple
 import numpy as np
 
 
+PLY_WRITE_BATCH = 8192
+
+
 def _first_key(d: dict, names: Tuple[str, ...]):
     for n in names:
         if n in d:
@@ -104,11 +107,17 @@ def write_ply(path: str, pts: np.ndarray, cols: Optional[np.ndarray], conf: Opti
         f.write("property float x\nproperty float y\nproperty float z\n")
         f.write("property uchar red\nproperty uchar green\nproperty uchar blue\n")
         f.write("property float confidence\nend_header\n")
-        for i in range(n):
-            x, y, z = pts[i]
-            r, g, b = cols_u8[i]
-            c = float(conf[i])
-            f.write(f"{x:.6f} {y:.6f} {z:.6f} {r} {g} {b} {c:.4f}\n")
+        # `savetxt` avoids allocating one Python string per point. Bound each
+        # temporary numeric matrix so a 200k-point export does not duplicate its
+        # full payload in memory while formatting.
+        for start in range(0, n, PLY_WRITE_BATCH):
+            end = min(start + PLY_WRITE_BATCH, n)
+            rows = np.column_stack((pts[start:end], cols_u8[start:end], conf[start:end]))
+            np.savetxt(
+                f,
+                rows,
+                fmt=("%.6f", "%.6f", "%.6f", "%d", "%d", "%d", "%.4f"),
+            )
 
 
 def main():
